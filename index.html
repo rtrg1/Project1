@@ -481,7 +481,6 @@
     state.forceNextWorkout = 'A';
     liftUIState = {};
     computeNextWorkout();
-    state.forceNextWorkout = null; // one-time override, consumed once applied
     await save();
     renderToday();
     renderAdmin();
@@ -679,6 +678,7 @@
       })
     };
     state.sessions.push(session);
+    state.forceNextWorkout = null; // one-time override, consumed by the next logged session
     await save();
     liftUIState = {};
     computeNextWorkout();
