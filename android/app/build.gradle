@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.rtrg1.ironlog'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.rtrg1.ironlog'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        // Set IRONLOG_KEYSTORE / IRONLOG_KEYSTORE_PASSWORD / IRONLOG_KEY_ALIAS / IRONLOG_KEY_PASSWORD
+        // to sign with a stable key, so future APKs install as updates. Falls back to the debug key.
+        release {
+            def ks = System.getenv('IRONLOG_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('IRONLOG_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('IRONLOG_KEY_ALIAS')
+                keyPassword System.getenv('IRONLOG_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('IRONLOG_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The web app in the repo root is the single source of truth; bundle it into the APK.
+def copyWebApp = tasks.register('copyWebApp', Copy) {
+    from(rootProject.file('../index.html'))
+    into(layout.projectDirectory.dir('src/main/assets'))
+}
+preBuild.dependsOn(copyWebApp)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#101214</color>
+    <color name="surface">#1A1D21</color>
+    <color name="steel">#7FA3C4</color>
+    <color name="plate_red">#B23A3A</color>
+</resources>

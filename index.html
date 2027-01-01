@@ -168,6 +168,52 @@
   }
 
   .loading{padding:40px; text-align:center; color:var(--text-dim); font-size:13px;}
+
+  .set-row{display:flex; align-items:center; gap:6px; margin-top:12px; flex-wrap:wrap;}
+  .set-row .set-label{font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; margin-right:2px;}
+  .set-chip{
+    min-width:44px; padding:9px 8px; border-radius:10px; border:1px solid var(--border);
+    background:var(--surface-2); color:var(--text-dim); font-weight:800; font-size:13px; cursor:pointer;
+  }
+  .set-chip.done{background:var(--steel); color:#fff; border-color:var(--steel);}
+
+  .rest-bar{
+    position:fixed; left:10px; right:10px; bottom:calc(62px + env(safe-area-inset-bottom));
+    max-width:500px; margin:0 auto; display:none; align-items:center; gap:10px;
+    background:var(--surface-2); border:1px solid var(--steel-bright); border-radius:14px;
+    padding:10px 12px; box-shadow:0 8px 24px rgba(0,0,0,0.5); z-index:10;
+  }
+  .rest-bar.show{display:flex;}
+  .rest-bar.over{border-color:var(--plate-green);}
+  .rest-bar .rest-time{font-size:26px; font-weight:800; min-width:74px;}
+  .rest-bar .rest-info{flex:1; min-width:0; font-size:12px; color:var(--text-dim);}
+  .rest-bar .rest-info b{display:block; color:var(--text); font-size:13px;}
+  .rest-bar button{
+    background:var(--surface); color:var(--text); border:1px solid var(--border);
+    border-radius:8px; padding:8px 10px; font-weight:700; font-size:12px; cursor:pointer;
+  }
+
+  .field-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; font-size:14px;}
+  .field-row label{color:var(--text);}
+  .field-row .hint{display:block; font-size:11px; color:var(--text-dim);}
+  .field-input{
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    font-size:15px; padding:7px 8px; border-radius:8px; width:96px;
+  }
+  input[type=time].field-input, select.field-input{width:128px;}
+  .day-picker{display:flex; gap:4px; margin-top:4px;}
+  .day-btn{
+    flex:1; padding:9px 0; border-radius:8px; border:1px solid var(--border); background:var(--surface-2);
+    color:var(--text-dim); font-weight:700; font-size:12px; cursor:pointer;
+  }
+  .day-btn.on{background:var(--steel); color:#fff; border-color:var(--steel);}
+  .targets{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px;}
+  .targets div{background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:center;}
+  .targets .v{font-size:18px; font-weight:800;}
+  .targets .l{font-size:11px; color:var(--text-dim); text-transform:uppercase;}
+  .meal-item{border-top:1px solid var(--border); padding-top:10px; margin-top:10px;}
+  .meal-item .meal-text{font-size:12px; color:var(--text-dim); margin-top:6px; line-height:1.45;}
+  .meal-item .meal-text b{color:var(--text-dim); font-weight:700;}
 </style>
 </head>
 <body>
@@ -196,7 +242,72 @@
     <div id="lift-cards"></div>
 
     <button class="save-btn" id="save-session-btn">Save Session</button>
-    <div class="install-hint">Tip: on Android, open this page in Chrome, tap ⋮ then "Add to Home screen" so it opens like an app.</div>
+    <div class="install-hint" id="install-hint">Tip: on Android, open this page in Chrome, tap ⋮ then "Add to Home screen" so it opens like an app.</div>
+  </div>
+
+  <div id="plan-panel" class="tab-panel">
+    <div class="day-banner" style="background:linear-gradient(135deg, var(--surface-2), var(--surface));">
+      <div>
+        <div class="label">Reminders &amp; Nutrition</div>
+        <div class="workout-letter stamp" style="font-size:20px;">Your weekly plan</div>
+      </div>
+    </div>
+
+    <div class="lift-card">
+      <div class="lift-head"><div class="lift-name">Notifications</div></div>
+      <div class="bw-target" id="notif-status">Checking…</div>
+      <button class="save-btn" id="notif-btn" style="display:none; background:var(--plate-green); margin-top:10px;">Enable notifications</button>
+      <button class="save-btn" id="test-notif-btn" style="display:none; background:var(--surface-2); color:var(--text); border:1px solid var(--border); margin-top:10px;">Send test notification</button>
+    </div>
+
+    <div class="lift-card">
+      <div class="lift-head"><div class="lift-name">Workout Schedule</div></div>
+      <div class="bw-target">Training days</div>
+      <div class="day-picker" id="day-picker"></div>
+      <div class="field-row">
+        <label for="workout-time">Workout start time</label>
+        <input class="field-input num" type="time" id="workout-time">
+      </div>
+      <div class="field-row">
+        <label for="workout-lead">Remind me before<span class="hint">tells you the workout &amp; weights</span></label>
+        <select class="field-input" id="workout-lead">
+          <option value="-1">Off</option>
+          <option value="0">At start</option>
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+          <option value="60">1 hour</option>
+          <option value="120">2 hours</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="lift-card">
+      <div class="lift-head"><div class="lift-name">Rest Between Sets</div></div>
+      <div class="bw-target">Tap a set number on the Today tab when you finish it — the timer starts and your phone buzzes when it's time for the next set.</div>
+      <div class="field-row"><label for="rest-heavy">Squat / Deadlift<span class="hint">seconds</span></label><input class="field-input num" type="number" min="15" step="15" id="rest-heavy"></div>
+      <div class="field-row"><label for="rest-upper">Bench / OHP / Row<span class="hint">seconds</span></label><input class="field-input num" type="number" min="15" step="15" id="rest-upper"></div>
+      <div class="field-row"><label for="rest-core">Plank / Knee Raise<span class="hint">seconds</span></label><input class="field-input num" type="number" min="15" step="15" id="rest-core"></div>
+    </div>
+
+    <div class="lift-card">
+      <div class="lift-head"><div class="lift-name">Nutrition Targets</div></div>
+      <div class="field-row"><label for="bodyweight">Bodyweight<span class="hint">kg</span></label><input class="field-input num" type="number" min="30" max="250" step="0.5" id="bodyweight"></div>
+      <div class="field-row">
+        <label for="goal">Goal</label>
+        <select class="field-input" id="goal">
+          <option value="gain">Build muscle</option>
+          <option value="maintain">Maintain</option>
+          <option value="cut">Lose fat</option>
+        </select>
+      </div>
+      <div class="targets" id="targets"></div>
+      <div class="install-hint" style="text-align:left; padding:0;">Rough estimates (protein 1.8 g/kg, calories from bodyweight) — adjust to how your weight trends week to week.</div>
+    </div>
+
+    <div class="lift-card">
+      <div class="lift-head"><div class="lift-name">Meal Reminders</div></div>
+      <div id="meal-list"></div>
+    </div>
   </div>
 
   <div id="stretch-panel" class="tab-panel">
@@ -258,8 +369,15 @@
   </div>
 </main>
 
+<div class="rest-bar" id="rest-bar">
+  <div class="rest-time num" id="rest-time">0:00</div>
+  <div class="rest-info" id="rest-info"></div>
+  <button id="rest-add">+30s</button>
+  <button id="rest-skip">Skip</button>
+</div>
 <nav class="tabbar">
   <button id="tab-today" class="active">Today</button>
+  <button id="tab-plan">Plan</button>
   <button id="tab-stretch">Stretch</button>
   <button id="tab-history">History</button>
   <button id="tab-admin">Admin</button>
@@ -325,13 +443,13 @@
       {id:'squat', name:'Squat', type:'weight', sets:3, reps:5, start:20, inc:2.5, restrict:null, video:'https://www.youtube.com/watch?v=nhoikoUEI8U'},
       {id:'bench', name:'Bench Press', type:'weight', sets:3, reps:5, start:20, inc:1.25, video:'https://www.youtube.com/watch?v=rxD321l2svE'},
       {id:'row', name:'Barbell Row', type:'weight', sets:3, reps:5, start:20, inc:1.25, video:'https://www.youtube.com/watch?v=I0uhDZ06hrQ'},
-      {id:'plank', name:'Plank', type:'bodyweight', target:'3 x 30-45s', video:'https://www.youtube.com/watch?v=mwlp75MS6Rg'}
+      {id:'plank', name:'Plank', type:'bodyweight', sets:3, target:'3 x 30-45s', video:'https://www.youtube.com/watch?v=mwlp75MS6Rg'}
     ],
     B: [
       {id:'squat', name:'Squat', type:'weight', sets:3, reps:5, start:20, inc:2.5, video:'https://www.youtube.com/watch?v=nhoikoUEI8U'},
       {id:'ohp', name:'Overhead Press', type:'weight', sets:3, reps:5, start:20, inc:1.25, video:'https://www.youtube.com/watch?v=8dacy5hjaE8'},
       {id:'deadlift', name:'Deadlift', type:'weight', sets:1, reps:5, start:20, inc:2.5, video:'https://www.youtube.com/watch?v=p2OPUi4xGrM'},
-      {id:'kneeraise', name:'Hanging Knee Raise', type:'bodyweight', target:'3 x 10-15', video:'https://www.youtube.com/watch?v=G6a5267YpHM'}
+      {id:'kneeraise', name:'Hanging Knee Raise', type:'bodyweight', sets:3, target:'3 x 10-15', video:'https://www.youtube.com/watch?v=G6a5267YpHM'}
     ]
   };
 
@@ -384,8 +502,329 @@
 
   let state = { sessions: [] };
   let currentWorkout = 'A';
-  let liftUIState = {}; // id -> {weight, result: 'hit'|'miss'|null}
+  let liftUIState = {}; // id -> {weight, result: 'hit'|'miss'|null, setsDone}
   let activeTab = 'today';
+
+  // ---------------------------------------------------------------------
+  // REMINDERS, REST TIMER & NUTRITION
+  // `window.IronLogAndroid` is injected by the Android app (see android/).
+  // In a plain browser it is absent and we fall back to web notifications.
+  // ---------------------------------------------------------------------
+  const Native = window.IronLogAndroid || null;
+  const SETTINGS_KEY = 'iron-log-settings';
+  const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const REST_GROUP = { squat:'heavy', deadlift:'heavy', bench:'upper', ohp:'upper', row:'upper', plank:'core', kneeraise:'core' };
+  const DEFAULT_SETTINGS = {
+    workoutDays: [1, 3, 5],
+    workoutTime: '18:00',
+    reminderLead: 30,
+    rest: { heavy: 180, upper: 120, core: 60 },
+    bodyweight: 70,
+    goal: 'gain',
+    meals: {
+      breakfast: { on: true, time: '07:30' },
+      lunch: { on: true, time: '12:30' },
+      pre: { on: true },
+      post: { on: true },
+      dinner: { on: true, time: '19:30' }
+    }
+  };
+  let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+
+  function mergeSettings(saved){
+    const out = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    if(!saved) return out;
+    for(const k of Object.keys(out)){
+      if(saved[k] === undefined) continue;
+      if(k === 'rest') out.rest = Object.assign(out.rest, saved.rest);
+      else if(k === 'meals'){
+        for(const m of Object.keys(out.meals)) out.meals[m] = Object.assign(out.meals[m], (saved.meals || {})[m]);
+      } else if(Array.isArray(out[k]) ? Array.isArray(saved[k]) : typeof saved[k] === typeof out[k]) out[k] = saved[k];
+    }
+    return out;
+  }
+
+  const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+  const fmtMin = m => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  const localDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  function nutritionTargets(){
+    const bw = Number(settings.bodyweight) || 70;
+    const maintenance = bw * 33;
+    const kcal = settings.goal === 'gain' ? maintenance + 300 : settings.goal === 'cut' ? maintenance - 400 : maintenance;
+    return {
+      protein: Math.round(bw * 1.8),
+      kcal: Math.round(kcal / 50) * 50,
+      water: Math.round(bw * 0.035 * 10) / 10
+    };
+  }
+
+  function mealPlan(){
+    const t = nutritionTargets();
+    const share = f => Math.round(t.protein * f / 5) * 5;
+    const wt = toMin(settings.workoutTime);
+    const m = settings.meals;
+    const trainingDays = settings.workoutDays;
+    const postMin = wt + 90;
+    const dinnerClashesPost = m.post.on && Math.abs(toMin(m.dinner.time) - postMin) < 120;
+    return [
+      { id: 'breakfast', name: 'Breakfast', min: toMin(m.breakfast.time), editable: true, on: m.breakfast.on, days: [0,1,2,3,4,5,6],
+        text: `~${share(0.25)}g protein + slow carbs. e.g. 3 eggs + 2 slices wholegrain toast + fruit, or Greek yogurt with oats & berries.` },
+      { id: 'lunch', name: 'Lunch', min: toMin(m.lunch.time), editable: true, on: m.lunch.on, days: [0,1,2,3,4,5,6],
+        text: `~${share(0.25)}g protein + rice/noodles + vegetables. e.g. chicken rice with extra chicken, fish soup with rice, or a tofu/chicken grain bowl.` },
+      { id: 'pre', name: 'Pre-workout snack', min: wt - 90, editable: false, on: m.pre.on, days: trainingDays,
+        text: `Light carbs + a little protein 60-90 min before lifting, easy to digest: banana + yogurt, or toast with peanut butter. Drink a glass of water.` },
+      { id: 'post', name: 'Post-workout meal', min: postMin, editable: false, on: m.post.on, days: trainingDays,
+        text: `Within 1-2 h of training: ~${share(0.3)}g protein + plenty of carbs. e.g. chicken/fish + rice + veg, or a protein shake + banana if dinner is later.` },
+      { id: 'dinner', name: 'Dinner', min: toMin(m.dinner.time), editable: true, on: m.dinner.on,
+        days: dinnerClashesPost ? [0,1,2,3,4,5,6].filter(d => !trainingDays.includes(d)) : [0,1,2,3,4,5,6],
+        text: `~${share(0.3)}g protein + vegetables + moderate carbs. e.g. salmon/chicken/tofu with rice or potatoes and greens.` +
+          (dinnerClashesPost ? ' (Skipped on training days — your post-workout meal covers it.)' : '') }
+    ];
+  }
+
+  // A time before midnight minus an offset (e.g. a pre-workout snack for a 00:30 session) moves to the previous day.
+  function normalise(min, days){
+    if(min < 0) return { min: min + 1440, days: days.map(d => (d + 6) % 7) };
+    if(min >= 1440) return { min: min - 1440, days: days.map(d => (d + 1) % 7) };
+    return { min, days };
+  }
+
+  function workoutReminderText(){
+    const lines = PROGRAM[currentWorkout].map(def => def.type === 'weight'
+      ? `${def.name}: ${def.sets}x${def.reps} @ ${suggestWeight(def)} kg`
+      : `${def.name}: ${def.target}`);
+    const lead = Number(settings.reminderLead);
+    return {
+      title: lead > 0 ? `Workout ${currentWorkout} at ${settings.workoutTime} (in ${lead} min)` : `Time to train — Workout ${currentWorkout}`,
+      body: lines.join('\n')
+    };
+  }
+
+  function buildReminders(){
+    const list = [];
+    const lead = Number(settings.reminderLead);
+    if(lead >= 0 && settings.workoutDays.length){
+      const w = workoutReminderText();
+      const n = normalise(toMin(settings.workoutTime) - lead, settings.workoutDays);
+      list.push({ id: 'workout', channel: 'workout', hour: Math.floor(n.min / 60), minute: n.min % 60, days: n.days,
+        title: w.title, body: w.body, skipIfLoggedToday: n.days === settings.workoutDays });
+    }
+    const t = nutritionTargets();
+    for(const meal of mealPlan()){
+      if(!meal.on || !meal.days.length) continue;
+      const n = normalise(meal.min, meal.days);
+      list.push({ id: 'meal-' + meal.id, channel: 'meals', hour: Math.floor(n.min / 60), minute: n.min % 60, days: n.days,
+        title: `${meal.name} time`, body: `${meal.text}\nDaily target: ${t.protein}g protein · ~${t.kcal} kcal.`, skipIfLoggedToday: false });
+    }
+    return list;
+  }
+
+  function syncReminders(){
+    const last = state.sessions[state.sessions.length - 1];
+    const payload = { reminders: buildReminders(), lastSessionDate: last ? localDate(new Date(last.date)) : null };
+    window.__ironLogReminders = payload;
+    if(Native && Native.syncReminders){
+      try{ Native.syncReminders(JSON.stringify(payload)); }catch(e){ console.error('syncReminders failed', e); }
+    }
+  }
+
+  async function saveSettings(){
+    try{ await StorageAdapter.set(SETTINGS_KEY, settings); }catch(e){ console.error('Settings save failed', e); }
+    syncReminders();
+  }
+
+  // ---------- Rest timer ----------
+  let rest = null; // { endAt, next, done }
+  let restInterval = null;
+
+  function restSecondsFor(id){
+    return Math.max(15, Number(settings.rest[REST_GROUP[id] || 'upper']) || 120);
+  }
+
+  function describeSet(def, setNo){
+    const ui = liftUIState[def.id] || {};
+    const detail = def.type === 'weight' ? `${ui.weight} kg x ${def.reps}` : def.target.replace(/^\d+\s*x\s*/, '');
+    return `${def.name} — set ${setNo} of ${def.sets} (${detail})`;
+  }
+
+  function nextSetAfter(def){
+    const ui = liftUIState[def.id];
+    if(ui.setsDone < def.sets) return describeSet(def, ui.setsDone + 1);
+    const lifts = PROGRAM[currentWorkout];
+    const order = lifts.slice(lifts.indexOf(def) + 1).concat(lifts.slice(0, lifts.indexOf(def)));
+    const pending = order.find(l => !liftUIState[l.id].result && (liftUIState[l.id].setsDone || 0) < l.sets);
+    return pending ? describeSet(pending, (liftUIState[pending.id].setsDone || 0) + 1) : null;
+  }
+
+  function startRest(seconds, next){
+    if(Native && Native.cancelRestTimer) Native.cancelRestTimer();
+    rest = { endAt: Date.now() + seconds * 1000, next, done: false };
+    if(Native && Native.startRestTimer){
+      Native.startRestTimer(seconds, 'Rest over — next set!', next);
+    }
+    clearInterval(restInterval);
+    restInterval = setInterval(tickRest, 250);
+    tickRest();
+  }
+
+  function stopRest(){
+    if(Native && Native.cancelRestTimer) Native.cancelRestTimer();
+    hideRestBar();
+  }
+
+  function hideRestBar(){
+    clearInterval(restInterval);
+    rest = null;
+    document.getElementById('rest-bar').classList.remove('show', 'over');
+  }
+
+  function tickRest(){
+    if(!rest) return;
+    const bar = document.getElementById('rest-bar');
+    const remaining = Math.ceil((rest.endAt - Date.now()) / 1000);
+    bar.classList.add('show');
+    if(remaining > 0){
+      bar.classList.remove('over');
+      document.getElementById('rest-time').textContent = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+      document.getElementById('rest-info').innerHTML = `<b>Resting…</b>Next: ${rest.next}`;
+      return;
+    }
+    if(!rest.done){
+      rest.done = true;
+      bar.classList.add('over');
+      document.getElementById('rest-time').textContent = 'GO';
+      document.getElementById('rest-info').innerHTML = `<b>Rest over</b>${rest.next}`;
+      if(!Native){
+        if(navigator.vibrate) navigator.vibrate([300, 150, 300]);
+        if('Notification' in window && Notification.permission === 'granted'){
+          try{ new Notification('Rest over — next set!', { body: rest.next }); }catch(e){}
+        }
+      }
+    }
+    if(Date.now() - rest.endAt > 15000) hideRestBar();
+  }
+
+  function onSetTapped(def, setNo){
+    const ui = liftUIState[def.id];
+    ui.setsDone = setNo <= ui.setsDone ? setNo - 1 : setNo;
+    const card = document.querySelector(`.set-row[data-lift="${def.id}"]`);
+    card.querySelectorAll('.set-chip').forEach(chip => {
+      chip.classList.toggle('done', Number(chip.dataset.set) <= ui.setsDone);
+    });
+    if(setNo > ui.setsDone){ stopRest(); return; } // undo tap
+    const next = nextSetAfter(def);
+    if(next) startRest(restSecondsFor(def.id), next);
+    else stopRest();
+  }
+
+  document.getElementById('rest-add').addEventListener('click', () => {
+    if(!rest) return;
+    const remaining = Math.max(0, Math.ceil((rest.endAt - Date.now()) / 1000));
+    startRest(remaining + 30, rest.next);
+  });
+  document.getElementById('rest-skip').addEventListener('click', stopRest);
+
+  // ---------- Plan tab ----------
+  function notificationStatus(){
+    if(Native && Native.notificationStatus) return Native.notificationStatus();
+    if(!('Notification' in window)) return 'unsupported';
+    return Notification.permission;
+  }
+
+  function renderNotifStatus(){
+    const status = notificationStatus();
+    const el = document.getElementById('notif-status');
+    const btn = document.getElementById('notif-btn');
+    const test = document.getElementById('test-notif-btn');
+    btn.style.display = status === 'granted' || status === 'unsupported' ? 'none' : 'block';
+    test.style.display = Native && status === 'granted' ? 'block' : 'none';
+    if(Native){
+      el.textContent = status === 'granted'
+        ? 'On. You\'ll get workout, rest-timer and meal reminders even when the app is closed.'
+        : 'Off. Allow notifications so the app can remind you about workouts, rest and meals.';
+    } else {
+      el.textContent = status === 'granted'
+        ? 'Browser notifications are on, but only work while this page is open. Install the Android app for reminders when it\'s closed.'
+        : 'Reminders need the Android app (see the android/ folder). In a browser you can still get rest-timer alerts while this page is open.';
+    }
+  }
+
+  function renderPlan(){
+    document.getElementById('day-picker').innerHTML = DAY_NAMES.map((d, i) =>
+      `<button class="day-btn${settings.workoutDays.includes(i) ? ' on' : ''}" data-day="${i}">${d}</button>`).join('');
+    document.getElementById('workout-time').value = settings.workoutTime;
+    document.getElementById('workout-lead').value = String(settings.reminderLead);
+    document.getElementById('rest-heavy').value = settings.rest.heavy;
+    document.getElementById('rest-upper').value = settings.rest.upper;
+    document.getElementById('rest-core').value = settings.rest.core;
+    document.getElementById('bodyweight').value = settings.bodyweight;
+    document.getElementById('goal').value = settings.goal;
+    renderPlanDerived();
+    renderNotifStatus();
+  }
+
+  function renderPlanDerived(){
+    const t = nutritionTargets();
+    document.getElementById('targets').innerHTML = `
+      <div><div class="v num">${t.kcal}</div><div class="l">kcal / day</div></div>
+      <div><div class="v num">${t.protein}g</div><div class="l">protein</div></div>
+      <div><div class="v num">${t.water}L</div><div class="l">water</div></div>`;
+    const daysLabel = days => days.length === 7 ? 'Every day' : days.length === 0 ? 'Never' : days.map(d => DAY_NAMES[d]).join(', ');
+    document.getElementById('meal-list').innerHTML = mealPlan().map(meal => `
+      <div class="meal-item">
+        <div class="field-row" style="margin-top:0;">
+          <label><input type="checkbox" class="meal-on" data-meal="${meal.id}"${meal.on ? ' checked' : ''}> ${meal.name}
+            <span class="hint">${daysLabel(meal.days)}${meal.editable ? '' : ` · auto, ${meal.id === 'pre' ? '90 min before' : '90 min after'} workout start`}</span></label>
+          ${meal.editable
+            ? `<input class="field-input num meal-time" type="time" data-meal="${meal.id}" value="${fmtMin(meal.min)}">`
+            : `<span class="num" style="color:var(--text-dim);">${fmtMin(meal.min)}</span>`}
+        </div>
+        <div class="meal-text">${meal.text}</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('day-picker').addEventListener('click', (e) => {
+    const btn = e.target.closest('.day-btn');
+    if(!btn) return;
+    const d = Number(btn.dataset.day);
+    settings.workoutDays = settings.workoutDays.includes(d)
+      ? settings.workoutDays.filter(x => x !== d)
+      : [...settings.workoutDays, d].sort();
+    btn.classList.toggle('on');
+    renderPlanDerived();
+    saveSettings();
+  });
+
+  document.getElementById('plan-panel').addEventListener('change', (e) => {
+    const el = e.target;
+    const num = (v, fallback) => { const n = parseFloat(v); return isFinite(n) && n > 0 ? n : fallback; };
+    if(el.id === 'workout-time' && el.value) settings.workoutTime = el.value;
+    else if(el.id === 'workout-lead') settings.reminderLead = Number(el.value);
+    else if(el.id === 'rest-heavy') settings.rest.heavy = num(el.value, DEFAULT_SETTINGS.rest.heavy);
+    else if(el.id === 'rest-upper') settings.rest.upper = num(el.value, DEFAULT_SETTINGS.rest.upper);
+    else if(el.id === 'rest-core') settings.rest.core = num(el.value, DEFAULT_SETTINGS.rest.core);
+    else if(el.id === 'bodyweight') settings.bodyweight = num(el.value, settings.bodyweight);
+    else if(el.id === 'goal') settings.goal = el.value;
+    else if(el.classList.contains('meal-on')) settings.meals[el.dataset.meal].on = el.checked;
+    else if(el.classList.contains('meal-time') && el.value) settings.meals[el.dataset.meal].time = el.value;
+    else return;
+    renderPlanDerived();
+    saveSettings();
+  });
+
+  document.getElementById('notif-btn').addEventListener('click', async () => {
+    if(Native && Native.requestNotificationPermission) Native.requestNotificationPermission();
+    else if('Notification' in window) await Notification.requestPermission();
+    renderNotifStatus();
+  });
+  document.getElementById('test-notif-btn').addEventListener('click', () => {
+    const w = workoutReminderText();
+    if(Native && Native.testNotification) Native.testNotification(w.title, w.body);
+  });
+
+  // Called by the Android app after the permission dialog closes / app resumes.
+  window.ironLogOnResume = () => { renderNotifStatus(); tickRest(); };
 
   async function load(){
     try{
@@ -396,6 +835,12 @@
     }catch(e){
       state = { sessions: [] };
     }
+    try{
+      settings = mergeSettings(await StorageAdapter.get(SETTINGS_KEY));
+    }catch(e){
+      settings = mergeSettings(null);
+    }
+    if(Native) document.getElementById('install-hint').style.display = 'none';
     document.getElementById('loading').style.display = 'none';
     document.getElementById('today-panel').classList.add('active');
     computeNextWorkout();
@@ -436,11 +881,17 @@
   }
 
   document.getElementById('export-btn').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const filename = `iron-log-backup-${new Date().toISOString().slice(0,10)}.json`;
+    const backup = JSON.stringify(Object.assign({}, state, { settings }), null, 2);
+    if(Native && Native.exportBackup){
+      Native.exportBackup(backup, filename);
+      return;
+    }
+    const blob = new Blob([backup], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `iron-log-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -462,6 +913,11 @@
         e.target.value = '';
         return;
       }
+      if(parsed.settings){
+        settings = mergeSettings(parsed.settings);
+        await StorageAdapter.set(SETTINGS_KEY, settings);
+      }
+      delete parsed.settings;
       state = parsed;
       liftUIState = {};
       await save();
@@ -552,6 +1008,13 @@
     return used;
   }
 
+  function setRowHtml(def){
+    const done = liftUIState[def.id].setsDone || 0;
+    const chips = Array.from({ length: def.sets }, (_, i) =>
+      `<button class="set-chip num${i < done ? ' done' : ''}" data-lift="${def.id}" data-set="${i + 1}">${i + 1}</button>`).join('');
+    return `<div class="set-row" data-lift="${def.id}"><span class="set-label">Sets done</span>${chips}</div>`;
+  }
+
   function renderToday(){
     document.getElementById('workout-letter').textContent = currentWorkout;
     document.getElementById('session-count').textContent = state.sessions.length;
@@ -563,7 +1026,7 @@
     lifts.forEach(def => {
       if(def.type === 'weight'){
         if(!liftUIState[def.id] || liftUIState[def.id]._workout !== currentWorkout){
-          liftUIState[def.id] = { weight: suggestWeight(def), result: null, _workout: currentWorkout };
+          liftUIState[def.id] = { weight: suggestWeight(def), result: null, setsDone: 0, _workout: currentWorkout };
         }
         const ui = liftUIState[def.id];
         const card = document.createElement('div');
@@ -597,6 +1060,7 @@
           </div>
           ${needsDeloadNote(def) ? '<div class="deload-note">Missed this weight 3x — suggested a 10% deload. Adjust if needed.</div>' : ''}
           <a class="form-link" href="${def.video}" target="_blank" rel="noopener noreferrer"><span class="play-icon"></span>Watch form guide</a>
+          ${setRowHtml(def)}
           <div class="toggle-row" data-lift="${def.id}">
             <button class="toggle-btn hit-btn" data-lift="${def.id}" data-result="hit">Hit all reps</button>
             <button class="toggle-btn miss-btn" data-lift="${def.id}" data-result="miss">Missed reps</button>
@@ -605,7 +1069,7 @@
         container.appendChild(card);
       } else {
         if(!liftUIState[def.id] || liftUIState[def.id]._workout !== currentWorkout){
-          liftUIState[def.id] = { result: null, _workout: currentWorkout };
+          liftUIState[def.id] = { result: null, setsDone: 0, _workout: currentWorkout };
         }
         const card = document.createElement('div');
         card.className = 'lift-card bw-card';
@@ -620,6 +1084,7 @@
               <a class="form-link" href="${def.video}" target="_blank" rel="noopener noreferrer"><span class="play-icon"></span>Watch form guide</a>
             </div>
           </div>
+          ${setRowHtml(def)}
           <div class="toggle-row" data-lift="${def.id}">
             <button class="toggle-btn hit-btn" data-lift="${def.id}" data-result="hit">Done</button>
             <button class="toggle-btn miss-btn" data-lift="${def.id}" data-result="miss">Skipped</button>
@@ -642,6 +1107,12 @@
       });
     });
 
+    container.querySelectorAll('.set-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const def = lifts.find(l => l.id === chip.dataset.lift);
+        onSetTapped(def, Number(chip.dataset.set));
+      });
+    });
     container.querySelectorAll('.toggle-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.lift;
@@ -657,6 +1128,7 @@
     });
 
     updateSaveButtonState();
+    syncReminders();
   }
 
   function updateSaveButtonState(){
@@ -680,6 +1152,7 @@
     state.sessions.push(session);
     state.forceNextWorkout = null; // one-time override, consumed by the next logged session
     await save();
+    stopRest();
     liftUIState = {};
     computeNextWorkout();
     renderToday();
@@ -731,6 +1204,8 @@
   }
 
   function hideAllPanels(){
+    document.getElementById('plan-panel').classList.remove('active');
+    document.getElementById('tab-plan').classList.remove('active');
     document.getElementById('today-panel').classList.remove('active');
     document.getElementById('stretch-panel').classList.remove('active');
     document.getElementById('history-panel').classList.remove('active');
@@ -745,6 +1220,12 @@
     hideAllPanels();
     document.getElementById('today-panel').classList.add('active');
     document.getElementById('tab-today').classList.add('active');
+  });
+  document.getElementById('tab-plan').addEventListener('click', () => {
+    hideAllPanels();
+    document.getElementById('plan-panel').classList.add('active');
+    document.getElementById('tab-plan').classList.add('active');
+    renderPlan();
   });
   document.getElementById('tab-stretch').addEventListener('click', () => {
     hideAllPanels();
