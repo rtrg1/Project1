@@ -878,11 +878,12 @@
 
   document.getElementById('export-btn').addEventListener('click', () => {
     const filename = `iron-log-backup-${new Date().toISOString().slice(0,10)}.json`;
+    const backup = JSON.stringify(Object.assign({}, state, { settings }), null, 2);
     if(Native && Native.exportBackup){
-      Native.exportBackup(JSON.stringify(state, null, 2), filename);
+      Native.exportBackup(backup, filename);
       return;
     }
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const blob = new Blob([backup], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -908,6 +909,11 @@
         e.target.value = '';
         return;
       }
+      if(parsed.settings){
+        settings = mergeSettings(parsed.settings);
+        await StorageAdapter.set(SETTINGS_KEY, settings);
+      }
+      delete parsed.settings;
       state = parsed;
       liftUIState = {};
       await save();
