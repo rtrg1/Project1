@@ -77,6 +77,13 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
 
         if (savedInstanceState == null) requestNotificationPermission();
+        else pendingExport = savedInstanceState.getString("pendingExport");
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString("pendingExport", pendingExport);
     }
 
     @Override
