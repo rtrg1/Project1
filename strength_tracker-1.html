@@ -708,7 +708,7 @@
     card.querySelectorAll('.set-chip').forEach(chip => {
       chip.classList.toggle('done', Number(chip.dataset.set) <= ui.setsDone);
     });
-    if(setNo > ui.setsDone) return; // undo tap — don't start a timer
+    if(setNo > ui.setsDone){ stopRest(); return; } // undo tap
     const next = nextSetAfter(def);
     if(next) startRest(restSecondsFor(def.id), next);
     else stopRest();
