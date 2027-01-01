@@ -670,6 +670,10 @@
 
   function stopRest(){
     if(Native && Native.cancelRestTimer) Native.cancelRestTimer();
+    hideRestBar();
+  }
+
+  function hideRestBar(){
     clearInterval(restInterval);
     rest = null;
     document.getElementById('rest-bar').classList.remove('show', 'over');
@@ -698,7 +702,7 @@
         }
       }
     }
-    if(Date.now() - rest.endAt > 15000) stopRest();
+    if(Date.now() - rest.endAt > 15000) hideRestBar();
   }
 
   function onSetTapped(def, setNo){
