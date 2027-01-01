@@ -127,11 +127,11 @@ final class Reminders {
         }
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(now);
-        cal.set(Calendar.HOUR_OF_DAY, r.optInt("hour"));
-        cal.set(Calendar.MINUTE, r.optInt("minute"));
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
         for (int i = 0; i < 8; i++) {
+            cal.set(Calendar.HOUR_OF_DAY, r.optInt("hour"));
+            cal.set(Calendar.MINUTE, r.optInt("minute"));
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
             if (cal.getTimeInMillis() > now && onDay[cal.get(Calendar.DAY_OF_WEEK) - 1]) {
                 return cal.getTimeInMillis();
             }
