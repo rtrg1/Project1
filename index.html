@@ -653,7 +653,7 @@
     if(ui.setsDone < def.sets) return describeSet(def, ui.setsDone + 1);
     const lifts = PROGRAM[currentWorkout];
     const order = lifts.slice(lifts.indexOf(def) + 1).concat(lifts.slice(0, lifts.indexOf(def)));
-    const pending = order.find(l => (liftUIState[l.id].setsDone || 0) < l.sets);
+    const pending = order.find(l => !liftUIState[l.id].result && (liftUIState[l.id].setsDone || 0) < l.sets);
     return pending ? describeSet(pending, (liftUIState[pending.id].setsDone || 0) + 1) : null;
   }
 
