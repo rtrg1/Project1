@@ -539,7 +539,7 @@
       if(k === 'rest') out.rest = Object.assign(out.rest, saved.rest);
       else if(k === 'meals'){
         for(const m of Object.keys(out.meals)) out.meals[m] = Object.assign(out.meals[m], (saved.meals || {})[m]);
-      } else out[k] = saved[k];
+      } else if(Array.isArray(out[k]) ? Array.isArray(saved[k]) : typeof saved[k] === typeof out[k]) out[k] = saved[k];
     }
     return out;
   }
