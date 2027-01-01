@@ -608,7 +608,7 @@
       const w = workoutReminderText();
       const n = normalise(toMin(settings.workoutTime) - lead, settings.workoutDays);
       list.push({ id: 'workout', channel: 'workout', hour: Math.floor(n.min / 60), minute: n.min % 60, days: n.days,
-        title: w.title, body: w.body, skipIfLoggedToday: true });
+        title: w.title, body: w.body, skipIfLoggedToday: n.days === settings.workoutDays });
     }
     const t = nutritionTargets();
     for(const meal of mealPlan()){
